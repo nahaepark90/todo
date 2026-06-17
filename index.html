@@ -1,0 +1,214 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 TODO 앱</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #333;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 60px auto;
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #2f5f98;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      border: none;
+      background: #2f5f98;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #244b78;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 24px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e3e8ef;
+    }
+
+    .todo-text {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .delete-btn {
+      background: #e85d5d;
+      margin-left: 10px;
+      padding: 8px 10px;
+    }
+
+    .delete-btn:hover {
+      background: #c94747;
+    }
+
+    .info {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>나의 TODO 앱</h1>
+
+    <div class="input-area">
+      <input type="text" id="todoInput" placeholder="할 일을 입력하세요" />
+      <button onclick="addTodo()">추가</button>
+    </div>
+
+    <ul id="todoList"></ul>
+
+    <p class="info">
+      할 일을 클릭하면 완료 처리됩니다.
+    </p>
+  </div>
+
+  <footer>
+    © 2026 TODO App with LocalStorage
+  </footer>
+
+  <script>
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    function saveTodos() {
+      localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+      todoList.innerHTML = "";
+
+      todos.forEach(function(todo, index) {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = todo.text;
+        span.className = "todo-text";
+
+        if (todo.completed) {
+          span.classList.add("completed");
+        }
+
+        span.onclick = function() {
+          toggleTodo(index);
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "삭제";
+        deleteButton.className = "delete-btn";
+
+        deleteButton.onclick = function() {
+          deleteTodo(index);
+        };
+
+        li.appendChild(span);
+        li.appendChild(deleteButton);
+        todoList.appendChild(li);
+      });
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+
+      if (text === "") {
+        alert("할 일을 입력해주세요.");
+        return;
+      }
+
+      todos.push({
+        text: text,
+        completed: false
+      });
+
+      todoInput.value = "";
+      saveTodos();
+      renderTodos();
+    }
+
+    function toggleTodo(index) {
+      todos[index].completed = !todos[index].completed;
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(index) {
+      todos.splice(index, 1);
+      saveTodos();
+      renderTodos();
+    }
+
+    todoInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        addTodo();
+      }
+    });
+
+    renderTodos();
+  </script>
+
+</body>
+</html>
+```
